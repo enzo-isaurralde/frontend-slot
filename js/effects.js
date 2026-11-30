@@ -1,62 +1,85 @@
 // =========================================================
 // EFFECTS — líneas ganadoras (SVG), pops de símbolos,
 // chispas doradas, screen shake y "visión nocturna".
-// Todo con GSAP; canvas solo para partículas.
 // =========================================================
 
 import { CONFIG, PAYLINES } from './config.js';
 
 const svgNS = 'http://www.w3.org/2000/svg';
 
-// ---- Líneas de pago: dibujo progresivo izq → der ----
 export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
   const svg = document.getElementById('lines-svg');
   const stage = document.getElementById('stage');
-  const pad = 14; // padding del stage
-
-  svg.setAttribute('viewBox', `0 0 ${stage.clientWidth - pad * 2} ${stage.clientHeight - pad * 2}`);
+  
+  // Limpiamos el SVG antes de dibujar
+  svg.innerHTML = '';
+  
+  // Ajustamos el viewBox al tamaño real del stage
+  const stageRect = stage.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
+  svg.style.width = `${stageRect.width}px`;
+  svg.style.height = `${stageRect.height}px`;
 
   const rows = PAYLINES[lineIdx];
-  let d = '';
+  const points = [];
+
+  // Para cada carrete, obtenemos el centro de la celda ganadora
   reelEls.forEach((reel, i) => {
-    const x = reel.offsetLeft + reel.offsetWidth / 2;
-    const y = rows[i] * cellH + cellH / 2;
-    d += (i === 0 ? 'M' : ' L') + ` ${x} ${y}`;
+    const row = rows[i];
+    // La celda ganadora está en la fila `row` (0, 1, 2) de la parte visible
+    // Las celdas visibles son las últimas 3 del strip
+    const cellIndex = CONFIG.REEL_EXTRA_ROWS + row;
+    const cell = reel.querySelectorAll('.cell')[cellIndex];
+    
+    if (cell) {
+      const cellRect = cell.getBoundingClientRect();
+      const reelRect = reel.getBoundingClientRect();
+      
+      // Coordenadas relativas al stage
+      const x = cellRect.left - stageRect.left + cellRect.width / 2;
+      const y = cellRect.top - stageRect.top + cellRect.height / 2;
+      points.push({ x, y });
+    }
   });
+
+  if (points.length < 2) return gsap.timeline();
+
+  // Construimos el path
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    d += ` L ${points[i].x} ${points[i].y}`;
+  }
 
   const path = document.createElementNS(svgNS, 'path');
   path.setAttribute('d', d);
   path.setAttribute('fill', 'none');
   path.setAttribute('stroke', color);
-  path.setAttribute('stroke-width', '5');
+  path.setAttribute('stroke-width', '6');
   path.setAttribute('stroke-linejoin', 'round');
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('opacity', '0.9');
-  path.style.filter = 'drop-shadow(0 0 6px gold)';
+  path.style.filter = 'drop-shadow(0 0 8px gold)';
   svg.appendChild(path);
 
   const len = path.getTotalLength();
   path.style.strokeDasharray = len;
   path.style.strokeDashoffset = len;
 
-  // Dibujo progresivo + brillo que queda pulsando
   return gsap.timeline()
-    .to(path, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.out' })
-    .to(path, { opacity: 0.45, duration: 0.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+    .to(path, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.out' })
+    .to(path, { opacity: 0.5, duration: 0.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 }
 
 export function clearPaylines() {
   document.getElementById('lines-svg').innerHTML = '';
 }
 
-// ---- Símbolos ganadores: pop + brillo pulsante ----
 export function popCells(cells) {
   const imgs = cells.map(c => c.querySelector('img')).filter(Boolean);
   cells.forEach(c => c.classList.add('win-cell'));
   return gsap.timeline()
     .to(imgs, { scale: 1.25, duration: 0.18, ease: 'back.out(3)', stagger: 0.06 })
     .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out' })
-    // brillo pulsante persistente (mientras se muestra el premio)
     .to(imgs, { filter: 'drop-shadow(0 0 16px #ffd700)', duration: 0.4, repeat: -1, yoyo: true }, '<');
 }
 
@@ -65,7 +88,6 @@ export function clearWinCells() {
   gsap.set('.cell img', { clearProps: 'all' });
 }
 
-// ---- Premio grande: explosión de chispas doradas + shake ----
 export function bigWinFX() {
   sparksBurst();
   shakeStage();
@@ -74,8 +96,8 @@ export function bigWinFX() {
 function sparksBurst() {
   const cv = document.getElementById('fx-canvas');
   const stage = document.getElementById('stage');
-  cv.width = stage.clientWidth - 28;
-  cv.height = stage.clientHeight - 28;
+  cv.width = stage.clientWidth;
+  cv.height = stage.clientHeight;
   const ctx = cv.getContext('2d');
   const cx = cv.width / 2, cy = cv.height / 2;
 
@@ -113,7 +135,6 @@ function shakeStage() {
   });
 }
 
-// ---- Visión nocturna (giros gratis) ----
 export function nightVision(on) {
   const scan = document.getElementById('scanlines');
   const tl = gsap.timeline();
@@ -129,7 +150,6 @@ export function nightVision(on) {
   return tl;
 }
 
-// ---- Cartel de bonus ----
 export function showBonusBanner(text) {
   const ov = document.getElementById('bonus-overlay');
   const txt = document.getElementById('bonus-text');
@@ -142,7 +162,6 @@ export function showBonusBanner(text) {
     }});
 }
 
-// ---- Contadores animados (saldo / premio) ----
 export function setCounter(el, value) {
   const from = parseFloat(el.dataset.v || 0);
   const obj = { v: from };

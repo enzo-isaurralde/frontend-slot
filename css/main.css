@@ -1,8 +1,5 @@
 /* =========================================================
    MAIN — Estilos de la interfaz táctica
-   Notas de medidas:
-   --cell-w = ANCHO de celda  |  --cell = ALTO de celda
-   Ambas las calcula sizeCells() en main.js según el espacio real.
    ========================================================= */
 
 :root {
@@ -15,8 +12,8 @@
   --neon: #39ff6a;
   --text: #e8e3d0;
 
-  --cell-w: 80px;   /* ancho de celda (lo sobrescribe JS) */
-  --cell: 96px;     /* alto de celda (lo sobrescribe JS) */
+  --cell-w: 80px;
+  --cell: 96px;
   --gap: 4px;
 }
 
@@ -26,7 +23,6 @@
   padding: 0;
 }
 
-/* Utilidad global: antes solo existía .modal.hidden */
 .hidden {
   display: none !important;
 }
@@ -45,12 +41,11 @@ body {
 #app {
   width: 100%;
   max-width: 900px;
-  height: 100dvh; /* 100dvh evita el salto de la barra de direcciones en móvil */
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: 6px;
-  padding-top: max(6px, env(safe-area-inset-top));
-  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);  /* sube la consola */
+  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
 }
 
 /* ===== HEADER ===== */
@@ -100,7 +95,27 @@ body {
 /* ===== ESCENARIO / GRILLA ===== */
 #stage-wrap {
   flex: 1;
-  min-height: 0;            /* permite que el flex hijo se encoja */
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+#app {
+  width: 100%;
+  max-width: 900px;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+}
+
+#stage-wrap {
+  flex: 1;
+  min-height: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -110,16 +125,14 @@ body {
 }
 
 #stage {
-  width: 100%;
-  max-width: 700px;
+  width: 100%; /* Ocupa todo el ancho */
+  max-width: none; /* Eliminamos el límite */
   height: 100%;
   position: relative;
   display: flex;
   justify-content: center;
-  align-items: center;             /* grilla abajo, arte arriba */
+  align-items: center;
   background-color: var(--olive-dark);
-  /* Acá va tu fondo de Photoshop más adelante:
-     background-image: url('../themes/militar/stage-bg.png'); */
   background-size: cover;
   background-position: top center;
   border: 3px solid var(--gold-dark);
@@ -134,7 +147,7 @@ body {
   align-items: center;
   gap: var(--gap);
   width: 100%;
-  height: auto;
+  height: 100%; /* Ocupa todo el alto del #stage */
 }
 
 .reel {
@@ -153,19 +166,19 @@ body {
   width: 100%;
 }
 
-/* Celda tipo "tarjeta" vertical (el alto sale de --cell, el ancho de --cell-w) */
 .cell {
   width: var(--cell-w);
   height: var(--cell);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;                    /* separación entre tarjetas */
+  padding: 3px;
   flex: none;
   font-size: calc(var(--cell-w) * .16);
   line-height: 1;
   text-align: center;
   overflow: hidden;
+  position: relative;
 }
 
 .cell > * {
@@ -177,6 +190,30 @@ body {
 
 .cell img {
   object-fit: contain;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.1);
+}
+
+/* ===== EFECTOS DE SÍMBOLOS ESPECIALES ===== */
+.cell[data-symbol="wild"] img {
+  filter: drop-shadow(0 0 10px #d4af37) drop-shadow(0 0 20px #ffeb3b);
+  animation: wildPulse 2s infinite alternate;
+}
+
+.cell[data-symbol="scatter"] img {
+  filter: drop-shadow(0 0 10px #d93829) drop-shadow(0 0 20px #ff8a80);
+  animation: scatterPulse 1.5s infinite alternate;
+}
+
+@keyframes wildPulse {
+  0% { filter: drop-shadow(0 0 5px #d4af37) drop-shadow(0 0 15px #ffeb3b); }
+  100% { filter: drop-shadow(0 0 15px #d4af37) drop-shadow(0 0 30px #ffeb3b); }
+}
+
+@keyframes scatterPulse {
+  0% { filter: drop-shadow(0 0 5px #d93829) drop-shadow(0 0 15px #ff8a80); }
+  100% { filter: drop-shadow(0 0 15px #d93829) drop-shadow(0 0 30px #ff8a80); }
 }
 
 #lines-svg {
@@ -410,15 +447,14 @@ body {
     font-size: 1.4rem;
   }
 
-  /* Fila 1: SALDO | PREMIO · Fila 2: apuesta · Fila 3: GIRAR a todo el ancho */
   .console {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
     padding: 8px;
   }
-  .console > :nth-child(1) { order: 1; }           /* saldo */
-  .console > :nth-child(4) { order: 2; }           /* premio */
+  .console > :nth-child(1) { order: 1; }
+  .console > :nth-child(4) { order: 2; }
   .console > .bet {
     order: 3;
     grid-column: 1 / -1;

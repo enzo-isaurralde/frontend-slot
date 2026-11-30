@@ -12,11 +12,11 @@ import { initUI } from './ui.js';
 
 let ui, reels;
 let spinning = false;
-let pendingForce = '';      // fuerza del panel demo
+let pendingForce = '';
 let popTl = null, lineTls = [];
 
 async function boot() {
-  await loadTheme();                    // tema por defecto: militar
+  await loadTheme();
   reels = new ReelsEngine(document.getElementById('reels'));
   
   ui = initUI({
@@ -30,7 +30,6 @@ async function boot() {
   sizeCells();
   window.addEventListener('resize', sizeCells);
 
-  // Grilla inicial estática (sin tocar el saldo del backend)
   const initialGrid = [
     ['rata', 'casco', 'granada', 'mira', 'cuchillo'],
     ['botas', 'chaleco', 'radio', 'wild', 'scatter'],
@@ -39,27 +38,27 @@ async function boot() {
   reels.build(initialGrid);
 }
 
-// Celdas más altas que anchas; el tamaño sale del espacio real disponible
-const CELL_RATIO = 1.5;            // alto = ancho × 1.2 (si querés, pasalo a config.js)
-
 function sizeCells() {
-  const stage = document.getElementById('stage');
-  const cs = getComputedStyle(stage);
-  const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 4;
-
-  // Espacio interno real (sin números mágicos)
-  const w = stage.clientWidth  - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const h = stage.clientHeight - parseFloat(cs.paddingTop)  - parseFloat(cs.paddingBottom);
-
-  const cellW = Math.floor((w - gap * (CONFIG.REELS - 1)) / CONFIG.REELS);
-  const cellH = Math.min(Math.floor(cellW * CELL_RATIO), Math.floor(h / CONFIG.ROWS));
-
-  const root = document.documentElement.style;
-  root.setProperty('--cell-w', cellW + 'px');
-  root.setProperty('--cell',   cellH + 'px');   // se mantiene como ALTO para no romper reels.js
+  const wrap = document.getElementById('stage');
+  
+  // Ancho y alto disponibles (restando el padding del stage)
+  const stageWidth = wrap.clientWidth - 20;
+  const stageHeight = wrap.clientHeight - 20;
+  
+  // Calculamos el tamaño de la celda según el ancho y el alto
+  const cellByWidth = Math.floor((stageWidth - 8 * (CONFIG.REELS - 1)) / CONFIG.REELS);
+  const cellByHeight = Math.floor((stageHeight - 8 * (CONFIG.ROWS - 1)) / CONFIG.ROWS);
+  
+  // Usamos el menor de los dos para que la celda sea cuadrada y quepa
+  const cell = Math.min(cellByWidth, cellByHeight);
+  
+  // Aplicamos el tamaño a ambas variables
+  document.documentElement.style.setProperty('--cell', cell + 'px');
+  document.documentElement.style.setProperty('--cell-w', cell + 'px');
+  
   reels.measure();
 }
-// ---- Loop principal de un giro ----
+
 async function doSpin() {
   if (spinning) return;
   spinning = true;
@@ -70,7 +69,6 @@ async function doSpin() {
   const free = getFreeSpins() > 0;
   
   try {
-    // Pedimos el giro al backend real
     const res = await requestSpin({ 
       bet: ui.getBet(), 
       force: pendingForce, 
@@ -78,28 +76,26 @@ async function doSpin() {
     });
     pendingForce = '';
 
-    // Animación de carretes
     reels.build(res.grid);
     await reels.spinAll(ui.isTurbo());
 
-    // Actualizamos la UI con los resultados
     ui.setBalance(res.balance);
     
     if (res.totalWin > 0) {
       ui.setWin(res.totalWin);
       showWins(res);
+      
       if (res.totalWin >= ui.getBet() * CONFIG.BIG_WIN_TIMES) {
         audio.bigWin(); 
         fx.bigWinFX();
       } else {
         audio.win();
       }
-      await gsap.delayedCall(1.6); // Deja respirar la celebración
+      await gsap.delayedCall(1.6);
     } else {
       ui.setWin(0);
     }
 
-    // Bonus / giros gratis
     ui.setFreeSpins(res.freeSpins);
     if (res.bonusTriggered) {
       audio.bonus();
@@ -107,7 +103,7 @@ async function doSpin() {
       fx.nightVision(true);
       spinning = false; 
       ui.setSpinning(false);
-      await runFreeSpins(); // Entra en el loop de FS
+      await runFreeSpins();
       return;
     }
 
@@ -122,23 +118,28 @@ async function doSpin() {
   }
 }
 
-// ---- Secuencia de giros gratis con retrigger ----
 async function runFreeSpins() {
   while (getFreeSpins() > 0) {
-    await doSpin(); // doSpin ya maneja retrigger
+    await doSpin();
   }
 }
 
-// ---- Resaltar líneas y símbolos ganadores ----
 function showWins(res) {
-  const cellH = reels.cellH;
   const reelEls = [...document.querySelectorAll('.reel')];
 
   res.wins.forEach((w, i) => {
-    const cells = w.positions.map(([r, row]) => reels.reels[r].cells[
-      CONFIG.REEL_EXTRA_ROWS + row // offset: filas extra arriba
-    ]);
-    lineTls.push(fx.drawPayline(w.line, reelEls, cellH, i % 2 ? '#ffd75e' : '#d4af37'));
+    // Las posiciones de las celdas ganadoras
+    const cells = w.positions.map(([r, row]) => {
+      const reel = reels.reels[r];
+      // Las celdas visibles son las últimas 3 del strip
+      return reel.cells[CONFIG.REEL_EXTRA_ROWS + row];
+    });
+
+    // Dibujamos la línea
+    lineTls.push(fx.drawPayline(w.line, reelEls, reels.cellH, i % 2 ? '#ffd75e' : '#d4af37'));
+    
+    // Animamos el pop
+    if (popTl) popTl.kill();
     popTl = fx.popCells(cells);
   });
 }

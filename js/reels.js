@@ -1,9 +1,5 @@
 // =========================================================
 // REELS — carretes verticales con strip infinito simulado.
-// Giro: tween de translateY + motion blur en eje Y (filtro SVG).
-// Frenado: escalonado con ease back.out (overshoot de pieza pesada).
-// Wild stack: si las 3 filas del carrete son WILD, se ocultan las
-// celdas y se reproduce UNA animación 1x3 encima (frames del tema).
 // =========================================================
 
 import { CONFIG } from './config.js';
@@ -80,6 +76,7 @@ export class ReelsEngine {
         img.alt = id;
         img.draggable = false;
         cell.appendChild(img);
+
         reel.strip.appendChild(cell);
         reel.cells.push(cell);
       }
@@ -135,14 +132,6 @@ export class ReelsEngine {
     reel.el.classList.add('is-stack');
     reel.stackImg.src = theme.wildStack.frames[0];
 
-    // Placeholder por frames. PARA TU ANIMACIÓN DE AFTER EFFECTS:
-    // 1) Exportá la animación 1x3 como secuencia PNG con alfa
-    //    (o WebM con alfa) desde AE (plugin: Bodymovin no aplica a
-    //    secuencias; usá "Exportar > Render Queue > PNG sequence").
-    // 2) Guardá los frames en themes/<tema>/wild-stack/.
-    // 3) Listalos en theme.json → "wildStack.frames" y ajustá "fps".
-    // Si usás sprite sheet, reemplazá este timeline por un tween de
-    // backgroundPosition con steps().
     if (reel.stackTl) reel.stackTl.kill();
     const step = 1 / theme.wildStack.fps;
     reel.stackTl = gsap.timeline({ repeat: -1 });

@@ -6,7 +6,6 @@ import { CONFIG } from './config.js';
 
 const API_URL = 'http://localhost:8080/api';
 
-// Mapeo de IDs del backend a IDs del tema
 const SYMBOL_MAP = {
   'SYM_1': 'rata',
   'SYM_2': 'casco',
@@ -21,12 +20,11 @@ const SYMBOL_MAP = {
 };
 
 const state = {
-  balance: CONFIG.START_BALANCE, // En centavos
+  balance: CONFIG.START_BALANCE,
   freeSpins: 0,
 };
 
 export async function requestSpin({ bet, force = '', free = false }) {
-  // 'bet' ya viene en centavos desde el frontend
   const betCentavos = bet;
 
   try {
@@ -48,27 +46,48 @@ export async function requestSpin({ bet, force = '', free = false }) {
 
     const data = await response.json();
 
-    // 1. Parseamos el grid (viene como string JSON en formato [columna][fila])
-    const rawGrid = JSON.parse(data.gridJson);
-    
-    // 2. Transponemos: de [columna][fila] a [fila][columna]
+    // El backend ahora devuelve el grid como array directamente (no como string JSON)
+    const rawGrid = data.grid;
+
+    // Transponemos: de [columna][fila] a [fila][columna]
     const grid = [];
     for (let fila = 0; fila < 3; fila++) {
       grid[fila] = [];
       for (let col = 0; col < 5; col++) {
-        // Mapeamos el ID del backend al ID del tema
         const backendId = rawGrid[col][fila];
         grid[fila][col] = SYMBOL_MAP[backendId] || backendId;
       }
     }
 
-    // 3. Devolvemos el objeto con el formato que espera el frontend
+    // Mapeamos las wins al formato del frontend
+    const wins = data.wins.map(w => ({
+      line: w.line,
+      symbol: SYMBOL_MAP[w.symbol] || w.symbol,
+      count: w.count,
+      positions: w.positions || [],
+      payout: w.payout / 100 // Convertimos centavos a pesos
+    }));
+
+    // Si el backend no devuelve posiciones, las calculamos con las paylines
+    if (wins.length > 0 && (!wins[0].positions || wins[0].positions.length === 0)) {
+      const PAYLINES = [
+        [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2], [0, 1, 2, 1, 0],
+        [2, 1, 0, 1, 2], [0, 1, 0, 1, 0], [2, 1, 2, 1, 2], [1, 0, 0, 0, 1],
+        [1, 2, 2, 2, 1], [1, 0, 1, 0, 1]
+      ];
+      wins.forEach(w => {
+        const lineIdx = w.line - 1;
+        const rows = PAYLINES[lineIdx];
+        w.positions = rows.map((row, col) => [row, col]);
+      });
+    }
+
     return {
-      grid: grid, // Ahora es [fila][columna] (3x5)
-      wins: [], 
+      grid: grid,
+      wins: wins,
       scatters: 0,
-      totalWin: data.winAmount, // En centavos
-      balance: data.balanceAfter, // En centavos
+      totalWin: data.totalWin / 100,
+      balance: data.balance / 100,
       freeSpins: 0,
       bonusTriggered: false
     };
