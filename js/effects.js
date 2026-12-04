@@ -78,9 +78,9 @@ export function popCells(cells) {
   const imgs = cells.map(c => c.querySelector('img')).filter(Boolean);
   cells.forEach(c => c.classList.add('win-cell'));
   return gsap.timeline()
-    .to(imgs, { scale: 1.25, duration: 0.18, ease: 'back.out(3)', stagger: 0.06 })
-    .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out' })
-    .to(imgs, { filter: 'drop-shadow(0 0 16px #ffd700)', duration: 0.4, repeat: -1, yoyo: true }, '<');
+    .to(imgs, { scale: 1.4, duration: 0.2, ease: 'back.out(3)', stagger: 0.06, filter: 'brightness(1.5)' })
+    .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out', filter: 'brightness(1)' })
+    .to(imgs, { scale: 1.15, duration: 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }, '<');
 }
 
 export function clearWinCells() {

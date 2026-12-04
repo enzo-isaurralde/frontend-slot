@@ -83,6 +83,7 @@ async function doSpin() {
     
     if (res.totalWin > 0) {
       ui.setWin(res.totalWin);
+      ui.showBigWin(res.totalWin);
       showWins(res);
       
       if (res.totalWin >= ui.getBet() * CONFIG.BIG_WIN_TIMES) {

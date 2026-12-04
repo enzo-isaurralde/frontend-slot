@@ -82,15 +82,15 @@ export async function requestSpin({ bet, force = '', free = false }) {
       });
     }
 
-    return {
-      grid: grid,
-      wins: wins,
-      scatters: 0,
-      totalWin: data.totalWin / 100,
-      balance: data.balance / 100,
-      freeSpins: 0,
-      bonusTriggered: false
-    };
+   return {
+  grid: grid,
+  wins: wins,
+  scatters: 0,
+  totalWin: data.totalWin,   // En centavos (el ui.js se encarga de dividir)
+  balance: data.balance,     // En centavos (el ui.js se encarga de dividir)
+  freeSpins: 0,
+  bonusTriggered: false
+};
 
   } catch (error) {
     console.error('Error al conectar con el backend:', error);

@@ -1,0 +1,200 @@
+/* ===== MARCO: placa de metal con volumen ===== */
+#stage-wrap,
+.hud-header,
+.console {
+  background:
+    /* remaches en las 4 esquinas */
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) left 8px top 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) right 8px top 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) left 8px bottom 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) right 8px bottom 8px / 12px 12px no-repeat,
+    /* luz arriba, sombra abajo */
+    linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 22%, rgba(0,0,0,.28) 100%),
+    radial-gradient(120% 90% at 50% 0%, #3a4026 0%, #2b3020 55%, #1e2216 100%);
+  box-shadow:
+    0 18px 40px rgba(0,0,0,.65),                 /* sombra proyectada */
+    0 0 0 1px #0b0d08,                           /* contorno oscuro */
+    0 0 22px rgba(212,177,58,.12),               /* halo dorado */
+    inset 0 2px 0 rgba(255,255,255,.10),         /* bisel de luz arriba */
+    inset 0 -12px 26px rgba(0,0,0,.45);          /* sombra interior abajo */
+}
+
+#stage-wrap { position: relative; }
+
+/* ===== VENTANA DE LOS RODILLOS: hundida y con efecto cilindro ===== */
+#reels > * {
+  position: relative;
+  background: linear-gradient(180deg, #0b0d10 0%, #1a1d24 50%, #0b0d10 100%);
+  box-shadow:
+    inset 0 0 22px rgba(0,0,0,.9),
+    inset 0 2px 0 rgba(255,255,255,.04),
+    0 0 0 1px rgba(212,177,58,.18);              /* filito dorado entre rodillos */
+}
+/* se oscurece arriba y abajo: parece que el rodillo gira hacia atrás */
+#reels > *::before,
+#reels > *::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 22%;
+  pointer-events: none; z-index: 3;
+}
+#reels > *::before { top: 0;    background: linear-gradient(180deg, rgba(0,0,0,.65), transparent); }
+#reels > *::after  { bottom: 0; background: linear-gradient(0deg,   rgba(0,0,0,.65), transparent); }
+
+/* ===== VIDRIO / BURBUJA sobre toda la grilla ===== */
+#stage { position: relative; z-index: 1; }
+#stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(158deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 26%, transparent 27%),  /* reflejo diagonal */
+    radial-gradient(ellipse at 50% 35%, rgba(255,230,140,.08), transparent 60%);                    /* luz cálida al centro */
+  box-shadow: inset 0 0 40px rgba(0,0,0,.55);
+}
+
+/* ===== ESCENA DENTRO DEL MARCO ===== */
+.bf-scene {
+  position: absolute; inset: 6px; z-index: 0; overflow: hidden;
+  border-radius: 10px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,9,4,.60) 0%, rgba(6,9,4,.22) 45%, rgba(0,0,0,0) 70%);
+}
+.scene-sky { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; fill: rgba(0,0,0,.38); }
+.scene-beam {
+  position: absolute; bottom: 0; width: 120px; height: 80%; transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(255,236,160,.20), rgba(255,236,160,0));
+  clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
+  mix-blend-mode: screen; animation: sweep 9s ease-in-out infinite alternate;
+}
+.scene-beam-l { left: 8%;  --a: -24deg; }
+.scene-beam-r { right: 8%; --a: 24deg; animation-delay: -4s; }
+@keyframes sweep { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) * -1)); } }
+
+
+/* ===== ZONAS DE RELLENO (siempre visibles) ===== */
+.bf-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 0 0 auto; /* No se estiran, solo ocupan su espacio */
+}
+
+/* Zona de arriba: pozo */
+.bf-zone-top {
+  justify-content: flex-end;
+  padding: 6px 0 8px;
+}
+
+/* Zona de abajo: luces y ticker */
+.bf-zone-bottom {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 22px 10px;
+}
+
+/* En pantallas chicas, achicamos un poco */
+@media (max-width: 600px) {
+  .bf-zone-top { padding: 4px 0 6px; }
+  .bf-zone-bottom { padding: 4px 16px 8px; }
+  .bf-lines i { height: 12px; font-size: 8px; line-height: 12px; }
+  .bf-ticker { height: 22px; }
+  .bf-ticker .track { font-size: 10px; line-height: 22px; }
+}
+
+/* En pantallas muy bajas, ocultamos el ticker y las luces para que no se corte nada */
+@media (max-height: 700px) {
+  .bf-ticker, .bf-lines { display: none; }
+}
+
+/* pantallas bajas: se sacan los detalles menos importantes para que no se corte nada */
+@media (max-width: 600px) and (max-height: 700px) {
+  .bf-lines, .bf-hazard { display: none; }
+}
+
+/* cadenas: se estiran según el espacio que haya */
+.bf-chains {
+  flex: 1 1 auto; min-height: 4px; width: min(78%, 340px);
+  background:
+    repeating-linear-gradient(180deg, #8a8f98 0 4px, #3a3e45 4px 8px) 16% 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(180deg, #8a8f98 0 4px, #3a3e45 4px 8px) 84% 0 / 6px 100% no-repeat;
+}
+
+/* cartel del pozo */
+.bf-sign {
+  position: relative; flex: 0 0 auto; width: min(78%, 340px); text-align: center;
+  padding: 6px 12px 8px; border-radius: 10px;
+  background: linear-gradient(180deg, var(--metal-light), var(--metal) 60%, #1a1c20);
+  border: 2px solid var(--gold-dark);
+  box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(212,175,55,.18);
+}
+.bf-sign .lbl {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 10px; letter-spacing: .22em; color: var(--gold);
+  text-shadow: 0 0 6px rgba(212,175,55,.4);
+}
+.bf-sign .lamp {
+  width: 6px; height: 6px; border-radius: 50%; background: #ff5a3c;
+  box-shadow: 0 0 8px 2px rgba(255,90,60,.7); animation: blink 1.2s steps(2) infinite;
+}
+.bf-sign .lamp:last-child { animation-delay: -.6s; }
+@keyframes blink { 50% { opacity: .25; } }
+.bf-sign .val {
+  margin-top: 4px; padding: 2px 8px; border-radius: 6px;
+  font-size: clamp(20px, 6.5vw, 28px); line-height: 1.15; color: #f4e7a8;
+  background: #0b0d08; box-shadow: inset 0 2px 6px rgba(0,0,0,.9);
+  text-shadow: 0 0 10px rgba(212,175,55,.65);
+}
+
+/* lamparitas de líneas */
+.bf-lines { display: flex; gap: 4px; width: 100%; max-width: 340px; }
+.bf-lines i {
+  flex: 1; height: 16px; border-radius: 3px; background: #0b0d08;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(212,177,58,.3);
+  font: normal 10px/16px 'Share Tech Mono', monospace; text-align: center;
+  color: rgba(212,175,55,.45); transition: background .15s, box-shadow .15s, color .15s;
+}
+.bf-lines i::after { content: attr(data-n); }
+.bf-lines i.chase { color: var(--gold); box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(212,177,58,.3), 0 0 8px rgba(212,175,55,.6); }
+.bf-lines i.on    { background: var(--gold); color: #1a1608; box-shadow: 0 0 10px var(--gold); }
+
+/* pantalla LED */
+.bf-ticker {
+  position: relative; width: 100%; max-width: 340px; height: 26px; overflow: hidden;
+  border-radius: 4px; background: #0b0d08;
+  box-shadow: inset 0 0 8px #000, 0 0 0 1px rgba(212,177,58,.35);
+}
+.bf-ticker .track {
+  display: inline-block; white-space: nowrap; padding-left: 100%;
+  font-size: 12px; line-height: 26px; letter-spacing: .12em; color: var(--gold);
+  text-shadow: 0 0 6px rgba(212,175,55,.6); animation: tick 24s linear infinite;
+}
+@keyframes tick { to { transform: translateX(-100%); } }
+
+.bf-hazard {
+  width: 100%; max-width: 340px; height: 10px; border-radius: 2px; opacity: .7;
+  background: repeating-linear-gradient(-45deg, #d4b13a 0 12px, #1a1d14 12px 24px);
+}
+
+/* ===== CONSOLA: pantallas LCD hundidas ===== */
+.console-panel.display, .bet-box {
+  background: linear-gradient(180deg, #0a0c07, #14180e);
+  border-radius: 8px; padding: 6px 14px 8px;
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.9),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 0 0 1px rgba(212,177,58,.3),
+    0 1px 0 rgba(255,255,255,.08);
+}
+.console .label { color: var(--gold); letter-spacing: .18em; text-shadow: 0 0 6px rgba(212,175,55,.35); }
+.console .mono  { color: #f4e7a8; text-shadow: 0 0 8px rgba(212,175,55,.55); }
+#win-val        { color: var(--neon); text-shadow: 0 0 10px var(--neon); }
+
+/* ===== BOTONES con volumen ===== */
+.hud-btn { box-shadow: 0 3px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+.hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.55); }
+#btn-spin {
+  background: linear-gradient(180deg, #f0d36a, var(--gold) 55%, #b08f25);
+  box-shadow: 0 6px 0 #6e5714, 0 12px 22px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.5);
+  transition: transform .08s, box-shadow .08s;
+}
+#btn-spin:active { transform: translateY(4px); box-shadow: 0 2px 0 #6e5714, 0 6px 12px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.4); }

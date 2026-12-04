@@ -8,9 +8,16 @@
   <!-- Fuentes: stencil (títulos) + monoespaciada (números) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <!-- Estilos: el orden importa (main primero, después las decoraciones) -->
   <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/decor.css" />
+  <link rel="stylesheet" href="css/depth.css" />
 </head>
 <body>
+  <!-- Capa de fondo del campo de batalla -->
+  <div id="battlefield" aria-hidden="true"></div>
+
   <!-- Filtros SVG: motion blur SOLO en eje Y (feGaussianBlur "0 N") -->
   <svg width="0" height="0" aria-hidden="true">
     <defs>
@@ -35,6 +42,25 @@
 
     <!-- ===== ESCENARIO / GRILLA ===== -->
     <main id="stage-wrap">
+      <!-- escena de fondo (decorativa) -->
+      <div class="bf-scene" aria-hidden="true">
+        <div class="scene-beam scene-beam-l"></div>
+        <div class="scene-beam scene-beam-r"></div>
+        <svg class="scene-sky" viewBox="0 0 600 100" preserveAspectRatio="none">
+          <path d="M0 100 V70 L30 70 V50 L55 50 V80 L90 80 V35 L110 35 V20 L130 20 V60 L170 60 V85 L215 85 V45 L240 45 V65 L290 65 V30 L310 30 V15 L335 15 V55 L380 55 V80 L430 80 V60 L470 60 V40 L500 40 V70 L550 70 V50 L580 50 V75 L600 75 V100 Z"/>
+        </svg>
+      </div>
+
+      <!-- zona de arriba: cartel colgante -->
+      <div class="bf-zone bf-zone-top" aria-hidden="true">
+        <div class="bf-chains"></div>
+        <div class="bf-sign">
+          <div class="lbl"><i class="lamp"></i>POZO ACUMULADO<i class="lamp"></i></div>
+          <div class="val" id="pozo-val">1.250.000</div>
+        </div>
+      </div>
+
+      <!-- grilla -->
       <div id="stage">
         <div id="reels"></div>
         <svg id="lines-svg"></svg>
@@ -43,6 +69,18 @@
         <div id="bonus-overlay">
           <div id="bonus-text">OPERACIÓN NOCTURNA ACTIVADA</div>
         </div>
+      </div>
+
+      <!-- zona de abajo: líneas + pantalla LED (DENTRO de #stage-wrap) -->
+      <div class="bf-zone bf-zone-bottom" aria-hidden="true">
+        <div class="bf-lines" id="bf-lines">
+          <i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i>
+          <i data-n="6"></i><i data-n="7"></i><i data-n="8"></i><i data-n="9"></i><i data-n="10"></i>
+        </div>
+        <div class="bf-ticker">
+          <div class="track">★ 10 LÍNEAS ★ 3 SCATTER = 10 GIROS GRATIS ★ EL WILD SUSTITUYE SÍMBOLOS ★ OPERACIÓN SLOT RAT ★</div>
+        </div>
+        <div class="bf-hazard"></div>
       </div>
     </main>
 
@@ -102,5 +140,9 @@
   <!-- GSAP (única dependencia, por CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script type="module" src="js/main.js"></script>
+
+  <!-- Decoración (el orden importa: decor primero, hud después) -->
+  <script type="module" src="js/decor.js"></script>
+  <script type="module" src="js/hud.js"></script>
 </body>
 </html>

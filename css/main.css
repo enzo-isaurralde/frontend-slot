@@ -117,6 +117,7 @@ body {
   flex: 1;
   min-height: 0;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
@@ -125,16 +126,14 @@ body {
 }
 
 #stage {
-  width: 100%; /* Ocupa todo el ancho */
-  max-width: none; /* Eliminamos el límite */
-  height: 100%;
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: 700px;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
   background-color: var(--olive-dark);
-  background-size: cover;
-  background-position: top center;
   border: 3px solid var(--gold-dark);
   border-radius: 10px;
   padding: 6px;
@@ -197,23 +196,23 @@ body {
 
 /* ===== EFECTOS DE SÍMBOLOS ESPECIALES ===== */
 .cell[data-symbol="wild"] img {
-  filter: drop-shadow(0 0 10px #d4af37) drop-shadow(0 0 20px #ffeb3b);
-  animation: wildPulse 2s infinite alternate;
+  filter: drop-shadow(0 0 15px #ffd700) drop-shadow(0 0 30px #ff8c00) brightness(1.1);
+  animation: wildPulse 1.5s infinite alternate;
 }
 
 .cell[data-symbol="scatter"] img {
-  filter: drop-shadow(0 0 10px #d93829) drop-shadow(0 0 20px #ff8a80);
-  animation: scatterPulse 1.5s infinite alternate;
+  filter: drop-shadow(0 0 15px #ff3333) drop-shadow(0 0 30px #ff0000) brightness(1.1);
+  animation: scatterPulse 1.2s infinite alternate;
 }
 
 @keyframes wildPulse {
-  0% { filter: drop-shadow(0 0 5px #d4af37) drop-shadow(0 0 15px #ffeb3b); }
-  100% { filter: drop-shadow(0 0 15px #d4af37) drop-shadow(0 0 30px #ffeb3b); }
+  0% { filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ff8c00) brightness(1); }
+  100% { filter: drop-shadow(0 0 20px #ffd700) drop-shadow(0 0 40px #ff8c00) brightness(1.2); }
 }
 
 @keyframes scatterPulse {
-  0% { filter: drop-shadow(0 0 5px #d93829) drop-shadow(0 0 15px #ff8a80); }
-  100% { filter: drop-shadow(0 0 15px #d93829) drop-shadow(0 0 30px #ff8a80); }
+  0% { filter: drop-shadow(0 0 10px #ff3333) drop-shadow(0 0 20px #ff0000) brightness(1); }
+  100% { filter: drop-shadow(0 0 20px #ff3333) drop-shadow(0 0 40px #ff0000) brightness(1.2); }
 }
 
 #lines-svg {
@@ -465,4 +464,28 @@ body {
     grid-column: 1 / -1;
     padding: 14px;
   }
+  .big-win-popup {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #d4af37, #b88628);
+  border: 3px solid #fff;
+  border-radius: 20px;
+  padding: 20px 40px;
+  font-family: 'Saira Stencil One', cursive;
+  font-size: 2rem;
+  color: #111;
+  text-align: center;
+  z-index: 100;
+  box-shadow: 0 0 40px rgba(212, 175, 55, 0.8);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
+.big-win-popup span {
+  font-size: 3rem;
+  color: #fff;
+  text-shadow: 0 0 20px #fff;
+}
 }

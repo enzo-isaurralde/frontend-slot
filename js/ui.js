@@ -70,6 +70,7 @@ export function initUI(callbacks) {
   buildPaytable();
 
   return {
+    
     getBet: () => bet,
     isTurbo: () => turbo,
     setSpinning(spinning) {
@@ -83,7 +84,26 @@ export function initUI(callbacks) {
     setFreeSpins(n) {
       document.getElementById('fs-badge').classList.toggle('hidden', n <= 0);
       document.getElementById('fs-count').textContent = n;
+      
     },
+      showBigWin(amount) {
+    const div = document.createElement('div');
+    div.className = 'big-win-popup';
+    div.innerHTML = `¡GANASTE!<br><span>$${(amount / 100).toLocaleString('es-AR')}</span>`;
+    document.getElementById('stage').appendChild(div);
+
+    gsap.fromTo(div,
+      { scale: 0.5, opacity: 0, y: 50 },
+      { scale: 1, opacity: 1, y: 0, duration: 0.5, ease: 'back.out(2)' }
+    );
+
+    setTimeout(() => {
+      gsap.to(div, {
+        scale: 1.5, opacity: 0, duration: 0.4,
+        onComplete: () => div.remove()
+      });
+    }, 2000);
+  },
   };
 }
 
