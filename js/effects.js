@@ -1,20 +1,10 @@
-// =========================================================
-// EFFECTS — líneas ganadoras (SVG), pops de símbolos,
-// chispas doradas, screen shake y "visión nocturna".
-// =========================================================
-
 import { CONFIG, PAYLINES } from './config.js';
-
 const svgNS = 'http://www.w3.org/2000/svg';
 
 export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
   const svg = document.getElementById('lines-svg');
   const stage = document.getElementById('stage');
-  
-  // Limpiamos el SVG antes de dibujar
   svg.innerHTML = '';
-  
-  // Ajustamos el viewBox al tamaño real del stage
   const stageRect = stage.getBoundingClientRect();
   svg.setAttribute('viewBox', `0 0 ${stageRect.width} ${stageRect.height}`);
   svg.style.width = `${stageRect.width}px`;
@@ -22,33 +12,18 @@ export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
 
   const rows = PAYLINES[lineIdx];
   const points = [];
-
-  // Para cada carrete, obtenemos el centro de la celda ganadora
   reelEls.forEach((reel, i) => {
-    const row = rows[i];
-    // La celda ganadora está en la fila `row` (0, 1, 2) de la parte visible
-    // Las celdas visibles son las últimas 3 del strip
-    const cellIndex = CONFIG.REEL_EXTRA_ROWS + row;
+    const cellIndex = CONFIG.REEL_EXTRA_ROWS + rows[i];
     const cell = reel.querySelectorAll('.cell')[cellIndex];
-    
     if (cell) {
-      const cellRect = cell.getBoundingClientRect();
-      const reelRect = reel.getBoundingClientRect();
-      
-      // Coordenadas relativas al stage
-      const x = cellRect.left - stageRect.left + cellRect.width / 2;
-      const y = cellRect.top - stageRect.top + cellRect.height / 2;
-      points.push({ x, y });
+      const r = cell.getBoundingClientRect();
+      points.push({ x: r.left - stageRect.left + r.width / 2, y: r.top - stageRect.top + r.height / 2 });
     }
   });
-
   if (points.length < 2) return gsap.timeline();
 
-  // Construimos el path
   let d = `M ${points[0].x} ${points[0].y}`;
-  for (let i = 1; i < points.length; i++) {
-    d += ` L ${points[i].x} ${points[i].y}`;
-  }
+  for (let i = 1; i < points.length; i++) d += ` L ${points[i].x} ${points[i].y}`;
 
   const path = document.createElementNS(svgNS, 'path');
   path.setAttribute('d', d);
@@ -58,7 +33,6 @@ export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
   path.setAttribute('stroke-linejoin', 'round');
   path.setAttribute('stroke-linecap', 'round');
   path.setAttribute('opacity', '0.9');
-  path.style.filter = 'drop-shadow(0 0 8px gold)';
   svg.appendChild(path);
 
   const len = path.getTotalLength();
@@ -70,16 +44,14 @@ export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
     .to(path, { opacity: 0.5, duration: 0.5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
 }
 
-export function clearPaylines() {
-  document.getElementById('lines-svg').innerHTML = '';
-}
+export function clearPaylines() { document.getElementById('lines-svg').innerHTML = ''; }
 
 export function popCells(cells) {
   const imgs = cells.map(c => c.querySelector('img')).filter(Boolean);
   cells.forEach(c => c.classList.add('win-cell'));
   return gsap.timeline()
-    .to(imgs, { scale: 1.4, duration: 0.2, ease: 'back.out(3)', stagger: 0.06, filter: 'brightness(1.5)' })
-    .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out', filter: 'brightness(1)' })
+    .to(imgs, { scale: 1.35, duration: 0.2, ease: 'back.out(3)', stagger: 0.06, opacity: 1 })
+    .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out', opacity: 0.85 })
     .to(imgs, { scale: 1.15, duration: 0.4, repeat: -1, yoyo: true, ease: 'sine.inOut' }, '<');
 }
 
@@ -88,10 +60,7 @@ export function clearWinCells() {
   gsap.set('.cell img', { clearProps: 'all' });
 }
 
-export function bigWinFX() {
-  sparksBurst();
-  shakeStage();
-}
+export function bigWinFX() { sparksBurst(); shakeStage(); }
 
 function sparksBurst() {
   const cv = document.getElementById('fx-canvas');
@@ -101,11 +70,11 @@ function sparksBurst() {
   const ctx = cv.getContext('2d');
   const cx = cv.width / 2, cy = cv.height / 2;
 
-  const parts = Array.from({ length: 110 }, () => {
+  // Reducido de 110 a 60 partículas
+  const parts = Array.from({ length: 60 }, () => {
     const a = Math.random() * Math.PI * 2;
     const sp = 3 + Math.random() * 9;
-    return { x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3,
-             life: 1, size: 1.5 + Math.random() * 3 };
+    return { x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, life: 1, size: 1.5 + Math.random() * 3 };
   });
 
   const step = () => {
@@ -117,9 +86,7 @@ function sparksBurst() {
       p.x += p.vx; p.y += p.vy; p.vy += 0.25; p.life -= 0.018;
       ctx.globalAlpha = Math.max(p.life, 0);
       ctx.fillStyle = p.life > 0.5 ? '#ffd75e' : '#d4af37';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill();
     }
     ctx.globalAlpha = 1;
     if (alive) requestAnimationFrame(step);
@@ -157,17 +124,12 @@ export function showBonusBanner(text) {
   ov.classList.add('show');
   return gsap.timeline()
     .fromTo(txt, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2)' })
-    .to(ov, { opacity: 0, duration: 0.5, delay: 1.2, onComplete: () => {
-      ov.classList.remove('show'); gsap.set(ov, { opacity: 1 });
-    }});
+    .to(ov, { opacity: 0, duration: 0.5, delay: 1.2, onComplete: () => { ov.classList.remove('show'); gsap.set(ov, { opacity: 1 }); }});
 }
 
 export function setCounter(el, value) {
   const from = parseFloat(el.dataset.v || 0);
   const obj = { v: from };
   el.dataset.v = value;
-  gsap.to(obj, {
-    v: value, duration: 1.1, ease: 'power2.out',
-    onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('es-AR'); },
-  });
+  gsap.to(obj, { v: value, duration: 1.1, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('es-AR'); } });
 }

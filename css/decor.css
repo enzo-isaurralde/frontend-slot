@@ -1,84 +1,193 @@
-:root { --stage-w: 780px; } /* ancho aprox. de tu #app, ajustalo si hace falta */
+/* ===== MARCO: placa de metal con volumen ===== */
+#stage-wrap,
+.hud-header,
+.console {
+  background:
+    /* remaches en las 4 esquinas */
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) left 8px top 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) right 8px top 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) left 8px bottom 8px / 12px 12px no-repeat,
+    radial-gradient(circle, #f0e2a0 0 30%, #7a6420 60%, transparent 64%) right 8px bottom 8px / 12px 12px no-repeat,
+    /* luz arriba, sombra abajo */
+    linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 22%, rgba(0,0,0,.28) 100%),
+    radial-gradient(120% 90% at 50% 0%, #3a4026 0%, #2b3020 55%, #1e2216 100%);
+  box-shadow:
+    0 18px 40px rgba(0,0,0,.65),                 /* sombra proyectada */
+    0 0 0 1px #0b0d08,                           /* contorno oscuro */
+    0 0 22px rgba(212,177,58,.12),               /* halo dorado */
+    inset 0 2px 0 rgba(255,255,255,.10),         /* bisel de luz arriba */
+    inset 0 -12px 26px rgba(0,0,0,.45);          /* sombra interior abajo */
+}
 
-#app { position: relative; z-index: 1; }
-
-/* franjas de peligro en los márgenes vacíos del marco */
 #stage-wrap { position: relative; }
 
-
-/* ===== campo de batalla ===== */
-#battlefield {
-  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
-  background: radial-gradient(120% 80% at 50% 0%, #1d2318 0%, #12150f 60%, #0c0e09 100%);
+/* ===== VENTANA DE LOS RODILLOS: hundida y con efecto cilindro ===== */
+#reels > * {
+  position: relative;
+  background: linear-gradient(180deg, #0b0d10 0%, #1a1d24 50%, #0b0d10 100%);
+  box-shadow:
+    inset 0 0 22px rgba(0,0,0,.9),
+    inset 0 2px 0 rgba(255,255,255,.04),
+    0 0 0 1px rgba(212,177,58,.18);              /* filito dorado entre rodillos */
 }
-.bf-skyline { position: absolute; left: 0; bottom: 8vh; width: 100%; height: 24vh; fill: #0b0e09; opacity: .9; }
-.bf-ground  { position: absolute; left: 0; right: 0; bottom: 0; height: 9vh;
-  background: linear-gradient(#181c12, #0b0d08); border-top: 2px solid #2b3220; }
-.bf-vignette { position: absolute; inset: 0;
-  background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.7) 100%); }
+/* se oscurece arriba y abajo: parece que el rodillo gira hacia atrás */
+#reels > *::before,
+#reels > *::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 22%;
+  pointer-events: none; z-index: 3;
+}
+#reels > *::before { top: 0;    background: linear-gradient(180deg, rgba(0,0,0,.65), transparent); }
+#reels > *::after  { bottom: 0; background: linear-gradient(0deg,   rgba(0,0,0,.65), transparent); }
 
-/* reflectores */
-.bf-beam {
-  position: absolute; bottom: 0; width: 240px; height: 85vh; transform-origin: 50% 100%;
-  background: linear-gradient(to top, rgba(255,236,160,.22), rgba(255,236,160,0));
+/* ===== VIDRIO / BURBUJA sobre toda la grilla ===== */
+#stage { position: relative; z-index: 1; }
+#stage::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(158deg, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 26%, transparent 27%),  /* reflejo diagonal */
+    radial-gradient(ellipse at 50% 35%, rgba(255,230,140,.08), transparent 60%);                    /* luz cálida al centro */
+  box-shadow: inset 0 0 40px rgba(0,0,0,.55);
+}
+
+/* ===== ESCENA DENTRO DEL MARCO ===== */
+.bf-scene {
+  position: absolute; inset: 6px; z-index: 0; overflow: hidden;
+  border-radius: 10px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(6,9,4,.60) 0%, rgba(6,9,4,.22) 45%, rgba(0,0,0,0) 70%);
+}
+.scene-sky { position: absolute; left: 0; bottom: 0; width: 100%; height: 34%; fill: rgba(0,0,0,.38); }
+.scene-beam {
+  position: absolute; bottom: 0; width: 120px; height: 80%; transform-origin: 50% 100%;
+  background: linear-gradient(to top, rgba(255,236,160,.20), rgba(255,236,160,0));
   clip-path: polygon(47% 100%, 53% 100%, 100% 0, 0 0);
-  mix-blend-mode: screen; animation: sweep 11s ease-in-out infinite alternate;
+  mix-blend-mode: screen; animation: sweep 9s ease-in-out infinite alternate;
 }
-.bf-beam-l { left: 6vw;  --a: -28deg; }
-.bf-beam-r { right: 6vw; --a: 28deg; animation-delay: -5s; }
+.scene-beam-l { left: 8%;  --a: -24deg; }
+.scene-beam-r { right: 8%; --a: 24deg; animation-delay: -4s; }
 @keyframes sweep { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) * -1)); } }
 
-/* humo */
-.bf-smoke {
-  position: absolute; bottom: 6vh; width: 38vw; height: 30vh;
-  background: radial-gradient(closest-side, rgba(120,130,100,.16), transparent);
-  filter: blur(18px); animation: drift 26s linear infinite alternate;
-}
-.bf-smoke:nth-of-type(2) { left: 55vw; animation-delay: -12s; }
-@keyframes drift { from { transform: translateX(-6vw); } to { transform: translateX(6vw); } }
 
-/* brasas */
-.ember {
-  position: absolute; bottom: -10px; left: var(--x); width: var(--s); height: var(--s);
-  border-radius: 50%; background: #ffb347; box-shadow: 0 0 8px 2px rgba(255,150,40,.6);
-  opacity: 0; animation: rise var(--d) linear infinite; animation-delay: var(--dl);
-}
-@keyframes rise {
-  0%   { transform: translate(0,0); opacity: 0; }
-  10%  { opacity: .9; }
-  100% { transform: translate(var(--sway), -95vh); opacity: 0; }
+/* ===== ZONAS DE RELLENO (solo abajo, el pozo está en el header) ===== */
+.bf-zone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  flex: 0 0 auto;
 }
 
-/* helicóptero */
-.bf-heli { position: absolute; top: 9vh; left: 0; width: 110px; fill: #0a0c08; opacity: .75;
-  animation: fly 42s linear infinite; }
-.bf-heli .rotor { transform-box: fill-box; transform-origin: center; animation: spin .12s linear infinite alternate; }
-@keyframes fly  { from { transform: translateX(-140px); } to { transform: translateX(calc(100vw + 140px)); } }
-@keyframes spin { from { transform: scaleX(1); } to { transform: scaleX(.15); } }
-
-/* props laterales (tanque + cajas + sandbags) */
-.bf-prop {
-  position: absolute; bottom: 3vh; height: auto; overflow: visible;
-  width: min(340px, calc((100vw - var(--stage-w)) / 2 + 40px));
-  filter: drop-shadow(0 6px 10px rgba(0,0,0,.6));
-}
-.bf-prop-l { left: 0; }
-.bf-prop-r { right: 0; transform: scaleX(-1); } /* espejo: mira al centro */
-.bf-prop .wire  { fill: none; stroke: #7b7f6a; stroke-width: 1.4; opacity: .8; }
-.bf-prop .post  { stroke: #3a3d2e; stroke-width: 3; }
-.bf-prop .crate { fill: #5a4a2a; stroke: #241c0e; stroke-width: 2; }
-.bf-prop .crate-x { stroke: #2f2512; stroke-width: 2; fill: none; }
-.bf-prop .bag   { fill: #6e6c47; stroke: #2b2a1a; stroke-width: 1.5; }
-
-.tank-body { animation: idle 2.4s ease-in-out infinite alternate; }
-@keyframes idle { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
-
-.bf-tank .flash { opacity: 0; transform-box: fill-box; transform-origin: left center; }
-.bf-tank.fire .flash { animation: muzzle .45s ease-out; }
-@keyframes muzzle {
-  0%   { opacity: 1; transform: scale(.6); }
-  100% { opacity: 0; transform: scale(1.15); }
+/* Zona de abajo: luces y ticker */
+.bf-zone-bottom {
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 6px 22px 10px;
 }
 
-@media (max-width: 1100px) { .bf-prop { display: none; } }
-@media (prefers-reduced-motion: reduce) { #battlefield * { animation: none !important; } }
+/* En pantallas chicas, achicamos un poco */
+@media (max-width: 600px) {
+  .bf-zone-bottom { padding: 4px 16px 8px; }
+  .bf-lines i { height: 12px; font-size: 8px; line-height: 12px; }
+  .bf-ticker { height: 22px; }
+  .bf-ticker .track { font-size: 10px; line-height: 22px; }
+}
+
+/* En pantallas muy bajas, ocultamos el ticker y las luces para que no se corte nada */
+@media (max-height: 700px) {
+  .bf-ticker, .bf-lines { display: none; }
+}
+
+/* pantallas bajas: se sacan los detalles menos importantes para que no se corte nada */
+@media (max-width: 600px) and (max-height: 700px) {
+  .bf-lines, .bf-hazard { display: none; }
+}
+
+/* cadenas: se estiran según el espacio que haya (ya no se usan, pero quedan por si acaso) */
+.bf-chains {
+  flex: 1 1 auto; min-height: 4px; width: min(78%, 340px);
+  background:
+    repeating-linear-gradient(180deg, #8a8f98 0 4px, #3a3e45 4px 8px) 16% 0 / 6px 100% no-repeat,
+    repeating-linear-gradient(180deg, #8a8f98 0 4px, #3a3e45 4px 8px) 84% 0 / 6px 100% no-repeat;
+}
+
+/* cartel del pozo (ahora vive en el header) */
+.bf-sign {
+  position: relative; flex: 0 0 auto; text-align: center;
+  padding: 4px 10px 6px; border-radius: 10px;
+  background: linear-gradient(180deg, var(--metal-light), var(--metal) 60%, #1a1c20);
+  border: 2px solid var(--gold-dark);
+  box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(212,175,55,.18);
+}
+.bf-sign .lbl {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 9px; letter-spacing: .22em; color: var(--gold);
+  text-shadow: 0 0 6px rgba(212,175,55,.4);
+}
+.bf-sign .lamp {
+  width: 5px; height: 5px; border-radius: 50%; background: #ff5a3c;
+  box-shadow: 0 0 8px 2px rgba(255,90,60,.7); animation: blink 1.2s steps(2) infinite;
+}
+.bf-sign .lamp:last-child { animation-delay: -.6s; }
+@keyframes blink { 50% { opacity: .25; } }
+.bf-sign .val {
+  margin-top: 2px; padding: 1px 6px; border-radius: 6px;
+  font-size: 16px; line-height: 1.15; color: #f4e7a8;
+  background: #0b0d08; box-shadow: inset 0 2px 6px rgba(0,0,0,.9);
+  text-shadow: 0 0 10px rgba(212,175,55,.65);
+}
+
+/* lamparitas de líneas */
+.bf-lines { display: flex; gap: 4px; width: 100%; max-width: 340px; }
+.bf-lines i {
+  flex: 1; height: 16px; border-radius: 3px; background: #0b0d08;
+  box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(212,177,58,.3);
+  font: normal 10px/16px 'Share Tech Mono', monospace; text-align: center;
+  color: rgba(212,175,55,.45); transition: background .15s, box-shadow .15s, color .15s;
+}
+.bf-lines i::after { content: attr(data-n); }
+.bf-lines i.chase { color: var(--gold); box-shadow: inset 0 1px 3px #000, 0 0 0 1px rgba(212,177,58,.3), 0 0 8px rgba(212,175,55,.6); }
+.bf-lines i.on    { background: var(--gold); color: #1a1608; box-shadow: 0 0 10px var(--gold); }
+
+/* pantalla LED */
+.bf-ticker {
+  position: relative; width: 100%; max-width: 340px; height: 26px; overflow: hidden;
+  border-radius: 4px; background: #0b0d08;
+  box-shadow: inset 0 0 8px #000, 0 0 0 1px rgba(212,175,58,.35);
+}
+.bf-ticker .track {
+  display: inline-block; white-space: nowrap; padding-left: 100%;
+  font-size: 12px; line-height: 26px; letter-spacing: .12em; color: var(--gold);
+  text-shadow: 0 0 6px rgba(212,175,55,.6); animation: tick 24s linear infinite;
+}
+@keyframes tick { to { transform: translateX(-100%); } }
+
+.bf-hazard {
+  width: 100%; max-width: 340px; height: 10px; border-radius: 2px; opacity: .7;
+  background: repeating-linear-gradient(-45deg, #d4b13a 0 12px, #1a1d14 12px 24px);
+}
+
+/* ===== CONSOLA: pantallas LCD hundidas ===== */
+.console-panel.display, .bet-box {
+  background: linear-gradient(180deg, #0a0c07, #14180e);
+  border-radius: 8px; padding: 6px 14px 8px;
+  box-shadow:
+    inset 0 2px 8px rgba(0,0,0,.9),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    0 0 0 1px rgba(212,177,58,.3),
+    0 1px 0 rgba(255,255,255,.08);
+}
+.console .label { color: var(--gold); letter-spacing: .18em; text-shadow: 0 0 6px rgba(212,175,55,.35); }
+.console .mono  { color: #f4e7a8; text-shadow: 0 0 8px rgba(212,175,55,.55); }
+#win-val        { color: var(--neon); text-shadow: 0 0 10px var(--neon); }
+
+/* ===== BOTONES con volumen ===== */
+.hud-btn { box-shadow: 0 3px 0 rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); }
+.hud-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.55); }
+#btn-spin {
+  background: linear-gradient(180deg, #f0d36a, var(--gold) 55%, #b08f25);
+  box-shadow: 0 6px 0 #6e5714, 0 12px 22px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.5);
+  transition: transform .08s, box-shadow .08s;
+}
+#btn-spin:active { transform: translateY(4px); box-shadow: 0 2px 0 #6e5714, 0 6px 12px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.4); }

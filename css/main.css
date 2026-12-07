@@ -1,5 +1,5 @@
 /* =========================================================
-   MAIN — Estilos de la interfaz táctica
+   MAIN — Estilos de la interfaz táctica (OPTIMIZADO)
    ========================================================= */
 
 :root {
@@ -17,15 +17,8 @@
   --gap: 4px;
 }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-.hidden {
-  display: none !important;
-}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.hidden { display: none !important; }
 
 body {
   background: var(--metal);
@@ -48,18 +41,39 @@ body {
   padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
 }
 
-/* ===== HEADER ===== */
 .hud-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   background: var(--olive-dark);
-  padding: 10px 20px;
+  padding: 8px 16px;
   border: 2px solid var(--gold-dark);
   border-radius: 10px;
   margin-bottom: 6px;
+  flex-wrap: wrap; /* Permite que el pozo baje si no entra */
 }
+
+/* El pozo dentro del header */
+.header-pozo {
+  flex: 1;
+  max-width: 300px;
+  margin: 0 10px;
+  min-width: 150px;
+}
+
+.header-pozo .lbl { font-size: 9px; }
+.header-pozo .val { font-size: 18px; padding: 2px 6px; }
+
+#game-title {
+  font-family: 'Saira Stencil One', cursive;
+  color: var(--gold);
+  font-size: 1.8rem;
+  text-shadow: 0 0 10px var(--gold);
+  white-space: nowrap;
+}
+
+.header-actions { display: flex; gap: 8px; }
 
 #game-title {
   font-family: 'Saira Stencil One', cursive;
@@ -69,10 +83,7 @@ body {
   white-space: nowrap;
 }
 
-.header-actions {
-  display: flex;
-  gap: 8px;
-}
+.header-actions { display: flex; gap: 8px; }
 
 .hud-btn {
   background: var(--metal-light);
@@ -84,34 +95,8 @@ body {
   font-family: 'Share Tech Mono', monospace;
   transition: 0.2s;
 }
-.hud-btn:hover {
-  background: var(--olive);
-  border-color: var(--gold);
-}
-.hud-btn.small {
-  padding: 5px 10px;
-}
-
-/* ===== ESCENARIO / GRILLA ===== */
-#stage-wrap {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  padding: 0;
-  overflow: hidden;
-}
-#app {
-  width: 100%;
-  max-width: 900px;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: 6px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
-}
+.hud-btn:hover { background: var(--olive); border-color: var(--gold); }
+.hud-btn.small { padding: 5px 10px; }
 
 #stage-wrap {
   flex: 1;
@@ -146,7 +131,7 @@ body {
   align-items: center;
   gap: var(--gap);
   width: 100%;
-  height: 100%; /* Ocupa todo el alto del #stage */
+  height: 100%;
 }
 
 .reel {
@@ -159,11 +144,7 @@ body {
   flex: none;
 }
 
-.reel-strip {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+.reel-strip { display: flex; flex-direction: column; width: 100%; }
 
 .cell {
   width: var(--cell-w);
@@ -180,62 +161,31 @@ body {
   position: relative;
 }
 
-.cell > * {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border-radius: 10px;
-}
+.cell > * { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 10px; }
+.cell img { object-fit: contain; width: 100%; height: 100%; transform: scale(1.1); }
 
-.cell img {
-  object-fit: contain;
-  width: 100%;
-  height: 100%;
-  transform: scale(1.1);
-}
-
-/* ===== EFECTOS DE SÍMBOLOS ESPECIALES ===== */
+/* Efectos de símbolos especiales: SIN drop-shadow animado */
 .cell[data-symbol="wild"] img {
-  filter: drop-shadow(0 0 15px #ffd700) drop-shadow(0 0 30px #ff8c00) brightness(1.1);
+  box-shadow: 0 0 15px #ffd700, 0 0 30px #ff8c00;
   animation: wildPulse 1.5s infinite alternate;
 }
-
 .cell[data-symbol="scatter"] img {
-  filter: drop-shadow(0 0 15px #ff3333) drop-shadow(0 0 30px #ff0000) brightness(1.1);
+  box-shadow: 0 0 15px #ff3333, 0 0 30px #ff0000;
   animation: scatterPulse 1.2s infinite alternate;
 }
 
 @keyframes wildPulse {
-  0% { filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ff8c00) brightness(1); }
-  100% { filter: drop-shadow(0 0 20px #ffd700) drop-shadow(0 0 40px #ff8c00) brightness(1.2); }
+  0% { box-shadow: 0 0 10px #ffd700, 0 0 20px #ff8c00; }
+  100% { box-shadow: 0 0 20px #ffd700, 0 0 40px #ff8c00; }
 }
-
 @keyframes scatterPulse {
-  0% { filter: drop-shadow(0 0 10px #ff3333) drop-shadow(0 0 20px #ff0000) brightness(1); }
-  100% { filter: drop-shadow(0 0 20px #ff3333) drop-shadow(0 0 40px #ff0000) brightness(1.2); }
+  0% { box-shadow: 0 0 10px #ff3333, 0 0 20px #ff0000; }
+  100% { box-shadow: 0 0 20px #ff3333, 0 0 40px #ff0000; }
 }
 
-#lines-svg {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 10;
-}
+#lines-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+#fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
-#fx-canvas {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 5;
-}
-
-/* ===== CONSOLA ===== */
 .console {
   display: flex;
   justify-content: space-between;
@@ -247,34 +197,11 @@ body {
   border-radius: 10px;
   margin-top: 6px;
 }
-
-.console-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.console-panel .label {
-  font-size: 0.8rem;
-  color: var(--gold);
-}
-
-.console-panel .mono {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: var(--text);
-}
-
-.console-panel.bet {
-  flex-direction: row;
-  gap: 10px;
-}
-
-.bet-box {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
+.console-panel { display: flex; flex-direction: column; align-items: center; }
+.console-panel .label { font-size: 0.8rem; color: var(--gold); }
+.console-panel .mono { font-size: 1.5rem; font-weight: bold; color: var(--text); }
+.console-panel.bet { flex-direction: row; gap: 10px; }
+.bet-box { display: flex; flex-direction: column; align-items: center; }
 
 #btn-spin {
   background: var(--gold);
@@ -287,205 +214,70 @@ body {
   cursor: pointer;
   transition: 0.2s;
 }
-#btn-spin:hover {
-  background: var(--gold-dark);
-  border-color: var(--gold);
-}
-#btn-spin:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+#btn-spin:hover { background: var(--gold-dark); border-color: var(--gold); }
+#btn-spin:disabled { opacity: 0.6; cursor: not-allowed; }
 
-#fs-badge {
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--neon);
-  padding-top: 4px;
-}
+#fs-badge { text-align: center; font-size: 0.85rem; color: var(--neon); padding-top: 4px; }
 
-/* ===== MODALES ===== */
 .modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 100;
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+  display: flex; justify-content: center; align-items: center; z-index: 100;
 }
-
 .modal-box {
-  background: var(--olive-dark);
-  border: 2px solid var(--gold);
-  border-radius: 10px;
-  padding: 20px;
-  width: 90%;
-  max-width: 500px;
-  max-height: 80dvh;
-  overflow-y: auto;
-  color: var(--text);
+  background: var(--olive-dark); border: 2px solid var(--gold);
+  border-radius: 10px; padding: 20px; width: 90%; max-width: 500px;
+  max-height: 80dvh; overflow-y: auto; color: var(--text);
 }
+.modal-box h2 { color: var(--gold); text-align: center; margin-bottom: 15px; font-family: 'Saira Stencil One', cursive; }
+.modal-note { font-size: 0.9rem; text-align: center; color: var(--gold-dark); margin-bottom: 15px; }
+.pay-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--olive); }
+.pay-row img { width: 40px; height: 40px; object-fit: contain; }
+.pay-row .pays { font-size: 0.8rem; color: var(--gold); }
+.demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+.modal-close { display: block; margin: 0 auto; }
 
-.modal-box h2 {
-  color: var(--gold);
-  text-align: center;
-  margin-bottom: 15px;
-  font-family: 'Saira Stencil One', cursive;
-}
-
-.modal-note {
-  font-size: 0.9rem;
-  text-align: center;
-  color: var(--gold-dark);
-  margin-bottom: 15px;
-}
-
-.pay-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px;
-  border-bottom: 1px solid var(--olive);
-}
-
-.pay-row img {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
-}
-
-.pay-row .pays {
-  font-size: 0.8rem;
-  color: var(--gold);
-}
-
-.demo-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-bottom: 15px;
-}
-
-.modal-close {
-  display: block;
-  margin: 0 auto;
-}
-
-/* ===== BONUS OVERLAY ===== */
 #bonus-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 255, 0, 0.2);
-  display: none;
-  justify-content: center;
-  align-items: center;
-  z-index: 20;
-  border-radius: 10px;
+  position: absolute; inset: 0; background: rgba(0,255,0,0.2);
+  display: none; justify-content: center; align-items: center; z-index: 20; border-radius: 10px;
 }
-
-#bonus-overlay.active {
-  display: flex;
-}
-
+#bonus-overlay.active { display: flex; }
 #bonus-text {
-  font-family: 'Saira Stencil One', cursive;
-  font-size: 2rem;
-  color: var(--neon);
-  text-shadow: 0 0 20px var(--neon);
-  text-align: center;
-  animation: pulse 1s infinite alternate;
+  font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: var(--neon);
+  text-shadow: 0 0 20px var(--neon); text-align: center; animation: pulse 1s infinite alternate;
 }
+@keyframes pulse { from { opacity: 0.7; } to { opacity: 1; transform: scale(1.05); } }
 
-@keyframes pulse {
-  from { opacity: 0.7; }
-  to { opacity: 1; transform: scale(1.05); }
-}
-
-/* ===== SCANLINES (efecto CRT) ===== */
 #scanlines {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.1) 0px,
-    rgba(0, 0, 0, 0.1) 2px,
-    transparent 2px,
-    transparent 4px
-  );
-  pointer-events: none;
-  z-index: 15;
+  position: absolute; inset: 0; pointer-events: none; z-index: 15;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.1) 0 2px, transparent 2px 4px);
 }
 
-/* =========================================================
-   MÓVIL (≤ 600px)
-   ========================================================= */
-@media (max-width: 600px) {
-  #game-title {
-    font-size: clamp(1.2rem, 6vw, 2rem);
-  }
-
-  .hud-header {
-    padding: 8px 10px;
-  }
-
-  .hud-btn {
-    padding: 5px 8px;
-    font-size: 0.8rem;
-  }
-
-  #bonus-text {
-    font-size: 1.4rem;
-  }
-
-  .console {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 8px;
-  }
-  .console > :nth-child(1) { order: 1; }
-  .console > :nth-child(4) { order: 2; }
-  .console > .bet {
-    order: 3;
-    grid-column: 1 / -1;
-    justify-content: space-between;
-  }
-  .console > #btn-spin {
-    order: 4;
-    grid-column: 1 / -1;
-    padding: 14px;
-  }
-  .big-win-popup {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+/* Big Win Popup */
+.big-win-popup {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
   background: linear-gradient(135deg, #d4af37, #b88628);
-  border: 3px solid #fff;
-  border-radius: 20px;
-  padding: 20px 40px;
-  font-family: 'Saira Stencil One', cursive;
-  font-size: 2rem;
-  color: #111;
-  text-align: center;
-  z-index: 100;
-  box-shadow: 0 0 40px rgba(212, 175, 55, 0.8);
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  pointer-events: none;
+  border: 3px solid #fff; border-radius: 20px; padding: 20px 40px;
+  font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: #111;
+  text-align: center; z-index: 100; box-shadow: 0 0 40px rgba(212,175,55,.8);
+  text-shadow: 0 2px 4px rgba(0,0,0,.3); pointer-events: none;
+}
+.big-win-popup span { font-size: 3rem; color: #fff; text-shadow: 0 0 20px #fff; }
+
+/* Mobile: forzar horizontal */
+@media (max-width: 900px) and (orientation: portrait) {
+  body::before {
+    content: "GIRÁ EL TELÉFONO PARA JUGAR"; position: fixed; inset: 0;
+    background: #0c100e; color: #d4af37; font-family: 'Saira Stencil One', cursive;
+    font-size: 2rem; display: flex; justify-content: center; align-items: center;
+    text-align: center; z-index: 9999; padding: 20px; line-height: 1.4;
+  }
+  #app, #battlefield { display: none; }
 }
 
-.big-win-popup span {
-  font-size: 3rem;
-  color: #fff;
-  text-shadow: 0 0 20px #fff;
-}
+@media (max-height: 500px) and (orientation: landscape) {
+  .hud-header { padding: 4px 10px; margin-bottom: 2px; }
+  #game-title { font-size: 1.2rem; }
+  .console { padding: 4px 8px; margin-top: 2px; }
+  #btn-spin { padding: 8px 20px; font-size: 1rem; }
+  .console-panel .mono { font-size: 1rem; }
 }

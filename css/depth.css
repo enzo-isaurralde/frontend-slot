@@ -68,29 +68,6 @@
 @keyframes sweep { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) * -1)); } }
 
 
-/* ===== ZONAS DE RELLENO (siempre visibles) ===== */
-.bf-zone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  flex: 0 0 auto; /* No se estiran, solo ocupan su espacio */
-}
-
-/* Zona de arriba: pozo */
-.bf-zone-top {
-  justify-content: flex-end;
-  padding: 6px 0 8px;
-}
-
-/* Zona de abajo: luces y ticker */
-.bf-zone-bottom {
-  justify-content: flex-start;
-  gap: 6px;
-  padding: 6px 22px 10px;
-}
 
 /* En pantallas chicas, achicamos un poco */
 @media (max-width: 600px) {
@@ -119,31 +96,7 @@
     repeating-linear-gradient(180deg, #8a8f98 0 4px, #3a3e45 4px 8px) 84% 0 / 6px 100% no-repeat;
 }
 
-/* cartel del pozo */
-.bf-sign {
-  position: relative; flex: 0 0 auto; width: min(78%, 340px); text-align: center;
-  padding: 6px 12px 8px; border-radius: 10px;
-  background: linear-gradient(180deg, var(--metal-light), var(--metal) 60%, #1a1c20);
-  border: 2px solid var(--gold-dark);
-  box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12), 0 0 18px rgba(212,175,55,.18);
-}
-.bf-sign .lbl {
-  display: flex; align-items: center; justify-content: center; gap: 8px;
-  font-size: 10px; letter-spacing: .22em; color: var(--gold);
-  text-shadow: 0 0 6px rgba(212,175,55,.4);
-}
-.bf-sign .lamp {
-  width: 6px; height: 6px; border-radius: 50%; background: #ff5a3c;
-  box-shadow: 0 0 8px 2px rgba(255,90,60,.7); animation: blink 1.2s steps(2) infinite;
-}
-.bf-sign .lamp:last-child { animation-delay: -.6s; }
-@keyframes blink { 50% { opacity: .25; } }
-.bf-sign .val {
-  margin-top: 4px; padding: 2px 8px; border-radius: 6px;
-  font-size: clamp(20px, 6.5vw, 28px); line-height: 1.15; color: #f4e7a8;
-  background: #0b0d08; box-shadow: inset 0 2px 6px rgba(0,0,0,.9);
-  text-shadow: 0 0 10px rgba(212,175,55,.65);
-}
+
 
 /* lamparitas de líneas */
 .bf-lines { display: flex; gap: 4px; width: 100%; max-width: 340px; }
