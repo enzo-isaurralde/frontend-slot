@@ -1,7 +1,3 @@
-/* =========================================================
-   MAIN — Estilos de la interfaz táctica (OPTIMIZADO)
-   ========================================================= */
-
 :root {
   --olive: #4a5232;
   --olive-dark: #2e3322;
@@ -14,7 +10,7 @@
 
   --cell-w: 80px;
   --cell: 96px;
-  --gap: 4px;
+  --gap: 6px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,101 +29,96 @@ body {
 
 #app {
   width: 100%;
-  max-width: 900px;
+  max-width: 100%;
   height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: 6px;
-  padding-bottom: calc(env(safe-area-inset-bottom) + 28px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 10px);
+  position: relative;
+  z-index: 1;
+  background: transparent;
 }
 
-.hud-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: var(--olive-dark);
-  padding: 8px 16px;
-  border: 2px solid var(--gold-dark);
-  border-radius: 10px;
-  margin-bottom: 6px;
-  flex-wrap: wrap; /* Permite que el pozo baje si no entra */
-}
-
-/* El pozo dentro del header */
-.header-pozo {
-  flex: 1;
-  max-width: 300px;
-  margin: 0 10px;
-  min-width: 150px;
-}
-
-.header-pozo .lbl { font-size: 9px; }
-.header-pozo .val { font-size: 18px; padding: 2px 6px; }
-
-#game-title {
-  font-family: 'Saira Stencil One', cursive;
-  color: var(--gold);
-  font-size: 1.8rem;
-  text-shadow: 0 0 10px var(--gold);
-  white-space: nowrap;
-}
-
-.header-actions { display: flex; gap: 8px; }
-
-#game-title {
-  font-family: 'Saira Stencil One', cursive;
-  color: var(--gold);
-  font-size: 2rem;
-  text-shadow: 0 0 10px var(--gold);
-  white-space: nowrap;
-}
-
-.header-actions { display: flex; gap: 8px; }
-
-.hud-btn {
-  background: var(--metal-light);
+/* Botón de tuerca */
+.gear-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.5);
   border: 1px solid var(--gold-dark);
-  color: var(--text);
-  padding: 5px 15px;
-  border-radius: 5px;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: var(--gold);
   cursor: pointer;
-  font-family: 'Share Tech Mono', monospace;
   transition: 0.2s;
 }
-.hud-btn:hover { background: var(--olive); border-color: var(--gold); }
-.hud-btn.small { padding: 5px 10px; }
+.gear-btn:hover { background: rgba(0, 0, 0, 0.8); transform: rotate(45deg); }
 
+/* Menú de opciones */
+.options-menu {
+  position: absolute;
+  top: 60px;
+  right: 10px;
+  background: rgba(18, 25, 20, 0.95);
+  border: 1px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 49;
+}
+.menu-btn {
+  background: none;
+  border: none;
+  color: var(--text);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 8px;
+  text-align: left;
+  border-radius: 4px;
+  transition: 0.2s;
+}
+.menu-btn:hover { background: var(--olive); color: var(--gold); }
+.close-btn { color: #ff5a3c; }
+
+/* Escenario */
 #stage-wrap {
   flex: 1;
   min-height: 0;
   display: flex;
-  flex-direction: column;
   justify-content: center;
   align-items: center;
   width: 100%;
-  padding: 0;
   overflow: hidden;
+  padding: 4px;
 }
 
 #stage {
-  flex: 1 1 auto;
   width: 100%;
-  max-width: 700px;
+  height: 100%;
+  max-width: 1400px;
   position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: var(--olive-dark);
+  background-color: transparent;
   border: 3px solid var(--gold-dark);
   border-radius: 10px;
-  padding: 6px;
+  padding: 4px;
   overflow: hidden;
 }
 
 #reels {
   display: flex;
-  justify-content: center;
+  justify-content: space-evenly;
   align-items: center;
   gap: var(--gap);
   width: 100%;
@@ -152,40 +143,27 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 3px;
+  padding: 2px;
   flex: none;
-  font-size: calc(var(--cell-w) * .16);
-  line-height: 1;
   text-align: center;
   overflow: hidden;
   position: relative;
 }
 
-.cell > * { width: 100%; height: 100%; aspect-ratio: auto; border-radius: 10px; }
-.cell img { object-fit: contain; width: 100%; height: 100%; transform: scale(1.1); }
+.cell img { object-fit: contain; width: 100%; height: 100%; transform: scale(0.95); }
 
-/* Efectos de símbolos especiales: SIN drop-shadow animado */
+/* Efectos Wild/Scatter: SIN box-shadow, solo drop-shadow sutil */
 .cell[data-symbol="wild"] img {
-  box-shadow: 0 0 15px #ffd700, 0 0 30px #ff8c00;
-  animation: wildPulse 1.5s infinite alternate;
+  filter: drop-shadow(0 0 10px #ffd700);
 }
 .cell[data-symbol="scatter"] img {
-  box-shadow: 0 0 15px #ff3333, 0 0 30px #ff0000;
-  animation: scatterPulse 1.2s infinite alternate;
-}
-
-@keyframes wildPulse {
-  0% { box-shadow: 0 0 10px #ffd700, 0 0 20px #ff8c00; }
-  100% { box-shadow: 0 0 20px #ffd700, 0 0 40px #ff8c00; }
-}
-@keyframes scatterPulse {
-  0% { box-shadow: 0 0 10px #ff3333, 0 0 20px #ff0000; }
-  100% { box-shadow: 0 0 20px #ff3333, 0 0 40px #ff0000; }
+  filter: drop-shadow(0 0 10px #ff3333);
 }
 
 #lines-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
 #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
 
+/* Consola inferior */
 .console {
   display: flex;
   justify-content: space-between;
@@ -195,7 +173,11 @@ body {
   padding: 10px;
   border: 2px solid var(--gold-dark);
   border-radius: 10px;
-  margin-top: 6px;
+  margin-top: 8px;
+  width: 100%;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
 }
 .console-panel { display: flex; flex-direction: column; align-items: center; }
 .console-panel .label { font-size: 0.8rem; color: var(--gold); }
@@ -217,17 +199,9 @@ body {
 #btn-spin:hover { background: var(--gold-dark); border-color: var(--gold); }
 #btn-spin:disabled { opacity: 0.6; cursor: not-allowed; }
 
-#fs-badge { text-align: center; font-size: 0.85rem; color: var(--neon); padding-top: 4px; }
-
-.modal {
-  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-  display: flex; justify-content: center; align-items: center; z-index: 100;
-}
-.modal-box {
-  background: var(--olive-dark); border: 2px solid var(--gold);
-  border-radius: 10px; padding: 20px; width: 90%; max-width: 500px;
-  max-height: 80dvh; overflow-y: auto; color: var(--text);
-}
+/* Modales */
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 100; }
+.modal-box { background: var(--olive-dark); border: 2px solid var(--gold); border-radius: 10px; padding: 20px; width: 90%; max-width: 500px; max-height: 80dvh; overflow-y: auto; color: var(--text); }
 .modal-box h2 { color: var(--gold); text-align: center; margin-bottom: 15px; font-family: 'Saira Stencil One', cursive; }
 .modal-note { font-size: 0.9rem; text-align: center; color: var(--gold-dark); margin-bottom: 15px; }
 .pay-row { display: flex; justify-content: space-between; align-items: center; padding: 8px; border-bottom: 1px solid var(--olive); }
@@ -236,48 +210,31 @@ body {
 .demo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
 .modal-close { display: block; margin: 0 auto; }
 
-#bonus-overlay {
-  position: absolute; inset: 0; background: rgba(0,255,0,0.2);
-  display: none; justify-content: center; align-items: center; z-index: 20; border-radius: 10px;
-}
+#scanlines { position: absolute; inset: 0; pointer-events: none; z-index: 15; background: repeating-linear-gradient(0deg, rgba(0,0,0,.1) 0 2px, transparent 2px 4px); }
+
+#bonus-overlay { position: absolute; inset: 0; background: rgba(0,255,0,0.2); display: none; justify-content: center; align-items: center; z-index: 20; border-radius: 10px; }
 #bonus-overlay.active { display: flex; }
-#bonus-text {
-  font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: var(--neon);
-  text-shadow: 0 0 20px var(--neon); text-align: center; animation: pulse 1s infinite alternate;
-}
+#bonus-text { font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: var(--neon); text-shadow: 0 0 20px var(--neon); text-align: center; animation: pulse 1s infinite alternate; }
 @keyframes pulse { from { opacity: 0.7; } to { opacity: 1; transform: scale(1.05); } }
 
-#scanlines {
-  position: absolute; inset: 0; pointer-events: none; z-index: 15;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.1) 0 2px, transparent 2px 4px);
-}
-
-/* Big Win Popup */
-.big-win-popup {
-  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, #d4af37, #b88628);
-  border: 3px solid #fff; border-radius: 20px; padding: 20px 40px;
-  font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: #111;
-  text-align: center; z-index: 100; box-shadow: 0 0 40px rgba(212,175,55,.8);
-  text-shadow: 0 2px 4px rgba(0,0,0,.3); pointer-events: none;
-}
+.big-win-popup { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #d4af37, #b88628); border: 3px solid #fff; border-radius: 20px; padding: 20px 40px; font-family: 'Saira Stencil One', cursive; font-size: 2rem; color: #111; text-align: center; z-index: 100; box-shadow: 0 0 40px rgba(212,175,55,.8); text-shadow: 0 2px 4px rgba(0,0,0,.3); pointer-events: none; }
 .big-win-popup span { font-size: 3rem; color: #fff; text-shadow: 0 0 20px #fff; }
 
-/* Mobile: forzar horizontal */
 @media (max-width: 900px) and (orientation: portrait) {
-  body::before {
-    content: "GIRÁ EL TELÉFONO PARA JUGAR"; position: fixed; inset: 0;
-    background: #0c100e; color: #d4af37; font-family: 'Saira Stencil One', cursive;
-    font-size: 2rem; display: flex; justify-content: center; align-items: center;
-    text-align: center; z-index: 9999; padding: 20px; line-height: 1.4;
-  }
+  body::before { content: "GIRÁ EL TELÉFONO PARA JUGAR"; position: fixed; inset: 0; background: #0c100e; color: #d4af37; font-family: 'Saira Stencil One', cursive; font-size: 2rem; display: flex; justify-content: center; align-items: center; text-align: center; z-index: 9999; padding: 20px; line-height: 1.4; }
   #app, #battlefield { display: none; }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .hud-header { padding: 4px 10px; margin-bottom: 2px; }
-  #game-title { font-size: 1.2rem; }
-  .console { padding: 4px 8px; margin-top: 2px; }
-  #btn-spin { padding: 8px 20px; font-size: 1rem; }
+  #app {
+    padding-bottom: 2px;
+  }
+  .console {
+    padding: 4px 8px;
+    margin-top: 4px;
+  }
   .console-panel .mono { font-size: 1rem; }
+  .console-panel .label { font-size: 0.6rem; }
+  #btn-spin { padding: 6px 20px; font-size: 1rem; }
+  .bet-box { padding: 4px 8px; }
 }

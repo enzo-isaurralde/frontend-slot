@@ -47,8 +47,9 @@ export function drawPayline(lineIdx, reelEls, cellH, color = '#d4af37') {
 export function clearPaylines() { document.getElementById('lines-svg').innerHTML = ''; }
 
 export function popCells(cells) {
-  const imgs = cells.map(c => c.querySelector('img')).filter(Boolean);
-  cells.forEach(c => c.classList.add('win-cell'));
+  const validCells = cells.filter(Boolean);
+  const imgs = validCells.map(c => c.querySelector('img')).filter(Boolean);
+  validCells.forEach(c => c.classList.add('win-cell'));
   return gsap.timeline()
     .to(imgs, { scale: 1.35, duration: 0.2, ease: 'back.out(3)', stagger: 0.06, opacity: 1 })
     .to(imgs, { scale: 1, duration: 0.3, ease: 'power2.out', opacity: 0.85 })
@@ -70,7 +71,6 @@ function sparksBurst() {
   const ctx = cv.getContext('2d');
   const cx = cv.width / 2, cy = cv.height / 2;
 
-  // Reducido de 110 a 60 partículas
   const parts = Array.from({ length: 60 }, () => {
     const a = Math.random() * Math.PI * 2;
     const sp = 3 + Math.random() * 9;
@@ -131,5 +131,8 @@ export function setCounter(el, value) {
   const from = parseFloat(el.dataset.v || 0);
   const obj = { v: from };
   el.dataset.v = value;
-  gsap.to(obj, { v: value, duration: 1.1, ease: 'power2.out', onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('es-AR'); } });
+  gsap.to(obj, {
+    v: value, duration: 1.1, ease: 'power2.out',
+    onUpdate: () => { el.textContent = Math.round(obj.v).toLocaleString('es-AR'); },
+  });
 }

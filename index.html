@@ -5,20 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>SLOT RAT</title>
 
-  <!-- Fuentes: stencil (títulos) + monoespaciada (números) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
 
-  <!-- Estilos: el orden importa (main primero, después las decoraciones) -->
   <link rel="stylesheet" href="css/main.css" />
   <link rel="stylesheet" href="css/decor.css" />
   <link rel="stylesheet" href="css/depth.css" />
 </head>
 <body>
-  <!-- Capa de fondo del campo de batalla -->
-  <div id="battlefield" aria-hidden="true"></div>
+  <!-- Fondo de ciudad destruida -->
+  <div id="battlefield" aria-hidden="true">
+    <div class="city-silhouette"></div>
+    <div class="city-smoke"></div>
+    <div class="city-vignette"></div>
+  </div>
 
-  <!-- Filtros SVG: motion blur SOLO en eje Y (feGaussianBlur "0 N") -->
+  <!-- Filtros SVG -->
   <svg width="0" height="0" aria-hidden="true">
     <defs>
       <filter id="blurY-0"><feGaussianBlur id="gy-0" stdDeviation="0 0"/></filter>
@@ -30,35 +32,23 @@
   </svg>
 
   <div id="app">
-    <!-- ===== HEADER ===== -->
-    <header class="hud-header">
-      <h1 id="game-title">SLOT RAT</h1>
+    <!-- Botón de opciones (tuerca) -->
+    <button id="btn-options" class="gear-btn" title="Opciones">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+        <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+      </svg>
+    </button>
 
-      <!-- POZO EN EL HEADER -->
-      <div class="bf-sign header-pozo">
-        <div class="lbl"><i class="lamp"></i>POZO<i class="lamp"></i></div>
-        <div class="val" id="pozo-val">1.250.000</div>
-      </div>
+    <!-- Menú de opciones -->
+    <div id="options-menu" class="options-menu hidden">
+      <button id="btn-sound" class="menu-btn">🔊 Sonido: ON</button>
+      <button id="btn-paytable" class="menu-btn">📋 Tabla de Pagos</button>
+      <button id="btn-demo" class="menu-btn">⚙️ Modo Demo</button>
+      <button id="btn-close-options" class="menu-btn close-btn">✕ Cerrar</button>
+    </div>
 
-      <div class="header-actions">
-        <button id="btn-sound" class="hud-btn" title="Sonido">SND ON</button>
-        <button id="btn-paytable" class="hud-btn" title="Tabla de pagos">PAGOS</button>
-        <button id="btn-demo" class="hud-btn" title="Modo demo">DEMO</button>
-      </div>
-    </header>
-
-    <!-- ===== ESCENARIO / GRILLA ===== -->
+    <!-- Grilla -->
     <main id="stage-wrap">
-      <!-- escena de fondo (decorativa) -->
-      <div class="bf-scene" aria-hidden="true">
-        <div class="scene-beam scene-beam-l"></div>
-        <div class="scene-beam scene-beam-r"></div>
-        <svg class="scene-sky" viewBox="0 0 600 100" preserveAspectRatio="none">
-          <path d="M0 100 V70 L30 70 V50 L55 50 V80 L90 80 V35 L110 35 V20 L130 20 V60 L170 60 V85 L215 85 V45 L240 45 V65 L290 65 V30 L310 30 V15 L335 15 V55 L380 55 V80 L430 80 V60 L470 60 V40 L500 40 V70 L550 70 V50 L580 50 V75 L600 75 V100 Z"/>
-        </svg>
-      </div>
-
-      <!-- grilla -->
       <div id="stage">
         <div id="reels"></div>
         <svg id="lines-svg"></svg>
@@ -68,27 +58,14 @@
           <div id="bonus-text">OPERACIÓN NOCTURNA ACTIVADA</div>
         </div>
       </div>
-
-      <!-- zona de abajo: líneas + pantalla LED (DENTRO de #stage-wrap) -->
-      <div class="bf-zone bf-zone-bottom" aria-hidden="true">
-        <div class="bf-lines" id="bf-lines">
-          <i data-n="1"></i><i data-n="2"></i><i data-n="3"></i><i data-n="4"></i><i data-n="5"></i>
-          <i data-n="6"></i><i data-n="7"></i><i data-n="8"></i><i data-n="9"></i><i data-n="10"></i>
-        </div>
-        <div class="bf-ticker">
-          <div class="track">★ 10 LÍNEAS ★ 3 SCATTER = 10 GIROS GRATIS ★ EL WILD SUSTITUYE SÍMBOLOS ★ OPERACIÓN SLOT RAT ★</div>
-        </div>
-        <div class="bf-hazard"></div>
-      </div>
     </main>
 
-    <!-- ===== CONSOLA ===== -->
+    <!-- Consola inferior -->
     <footer class="console">
       <div class="console-panel display">
         <span class="label">SALDO</span>
         <span id="balance-val" class="mono">10.000</span>
       </div>
-
       <div class="console-panel bet">
         <button id="btn-bet-minus" class="hud-btn small">−</button>
         <div class="bet-box">
@@ -96,35 +73,29 @@
           <span id="bet-val" class="mono">100</span>
         </div>
         <button id="btn-bet-plus" class="hud-btn small">+</button>
-        <button id="btn-turbo" class="hud-btn">TURBO</button>
       </div>
-
       <button id="btn-spin">GIRAR</button>
-
       <div class="console-panel display">
         <span class="label">PREMIO</span>
         <span id="win-val" class="mono">0</span>
       </div>
     </footer>
-
-    <div id="fs-badge" class="hidden">GIROS GRATIS: <span id="fs-count">0</span></div>
   </div>
 
-  <!-- ===== MODAL: TABLA DE PAGOS ===== -->
+  <!-- Modales -->
   <div id="modal-paytable" class="modal hidden">
     <div class="modal-box">
       <h2>TABLA DE PAGOS</h2>
       <div id="paytable-body"></div>
-      <p class="modal-note">3+ SCATTER en cualquier posición = 10 giros gratis (retrigger).</p>
+      <p class="modal-note">3+ SCATTER = 10 giros gratis.</p>
       <button class="hud-btn modal-close" data-close="modal-paytable">CERRAR</button>
     </div>
   </div>
 
-  <!-- ===== MODAL: MODO DEMO ===== -->
   <div id="modal-demo" class="modal hidden">
     <div class="modal-box">
       <h2>MODO DEMO</h2>
-      <p class="modal-note">Forzar resultado del próximo giro:</p>
+      <p class="modal-note">Forzar resultado:</p>
       <div class="demo-grid">
         <button class="hud-btn demo-force" data-force="bigwin">PREMIO GRANDE</button>
         <button class="hud-btn demo-force" data-force="bonus">3 SCATTERS</button>
@@ -135,12 +106,8 @@
     </div>
   </div>
 
-  <!-- GSAP (única dependencia, por CDN) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script type="module" src="js/main.js"></script>
-
-  <!-- Decoración (el orden importa: decor primero, hud después) -->
   <script type="module" src="js/decor.js"></script>
-  <script type="module" src="js/hud.js"></script>
 </body>
 </html>

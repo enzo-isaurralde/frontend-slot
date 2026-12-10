@@ -1,14 +1,7 @@
-// =========================================================
-// AUDIO — SFX sintetizados con Web Audio API (sin archivos).
-// Para usar sonidos reales: reemplazar los cuerpos de las
-// funciones por `new Audio(theme.sounds.xxx).play()`.
-// =========================================================
-
 let ctx = null;
 let enabled = true;
 
-// El AudioContext debe crearse tras un gesto del usuario
-export function unlock() {
+function initCtx() {
   if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
   if (ctx.state === 'suspended') ctx.resume();
 }
@@ -26,7 +19,7 @@ function beep(freq, dur, type = 'square', vol = 0.06, delay = 0) {
 }
 
 export const audio = {
-  // Clic mecánico al frenar cada carrete (doble golpe metálico)
+  unlock: initCtx,
   reelStop() {
     beep(1600, 0.03, 'square', 0.09);
     beep(280, 0.06, 'triangle', 0.10, 0.015);
@@ -43,6 +36,7 @@ export const audio = {
     beep(440, 0.6, 'sine', 0.08, 0.25);
     beep(880, 0.8, 'sine', 0.07, 0.5);
   },
+  counterTick() { beep(800, 0.02, 'square', 0.03); },
   toggle() { enabled = !enabled; return enabled; },
   get enabled() { return enabled; },
 };

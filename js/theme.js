@@ -1,7 +1,5 @@
 // =========================================================
 // THEME — carga un theme.json y aplica colores/fuentes al DOM.
-// Para crear un tema "argentino" (u otro): duplicar la carpeta
-// themes/militar con otro nombre y cambiar SOLO el JSON y arte.
 // =========================================================
 
 let current = null;
@@ -11,7 +9,13 @@ export async function loadTheme(path = 'themes/militar/theme.json') {
   if (!res.ok) throw new Error(`No se pudo cargar el tema: ${path}`);
   current = await res.json();
   applyCssVars(current.cssVars);
-  document.getElementById('game-title').textContent = current.title;
+  
+  // El título ahora está en el header (si existe), pero lo protegemos por si no está.
+  const titleEl = document.getElementById('game-title');
+  if (titleEl) {
+    titleEl.textContent = current.title;
+  }
+  
   return current;
 }
 
