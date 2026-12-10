@@ -41,18 +41,23 @@ async function boot() {
 function sizeCells() {
   const wrap = document.getElementById('stage');
   
-  // Ancho disponible (restando el padding del stage)
+  // Ancho y alto disponibles (restando el padding del stage)
   const stageWidth = wrap.clientWidth - 20;
+  const stageHeight = wrap.clientHeight - 20;
   
   // Gap entre carretes (6px)
   const gap = 6;
   
-  // Calculamos la celda SOLO por el ancho
+  // Calculamos la celda según el ancho y el alto
   const cellByWidth = Math.floor((stageWidth - gap * (CONFIG.REELS - 1)) / CONFIG.REELS);
+  const cellByHeight = Math.floor((stageHeight - gap * (CONFIG.ROWS - 1)) / CONFIG.ROWS);
+  
+  // Usamos el MENOR de los dos para que la celda sea cuadrada y quepa
+  const cell = Math.min(cellByWidth, cellByHeight);
   
   // Aplicamos el tamaño a las variables CSS
-  document.documentElement.style.setProperty('--cell', cellByWidth + 'px');
-  document.documentElement.style.setProperty('--cell-w', cellByWidth + 'px');
+  document.documentElement.style.setProperty('--cell', cell + 'px');
+  document.documentElement.style.setProperty('--cell-w', cell + 'px');
   
   // Recalculamos la altura de las celdas en el motor de carretes
   reels.measure();
